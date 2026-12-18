@@ -288,7 +288,7 @@ class UsageGuideDialog(QDialog):
             ('Mở cửa sổ chính', 'Mở cửa sổ chính để chỉnh cấu hình và phím tắt.', ''),
             ('Hướng dẫn sử dụng', 'Mở lại hướng dẫn này bất cứ lúc nào.', ''),
             ('Dịch sang', '', 'guideTrayLanguageDemo'),
-            ('Kiểu dịch    ›', 'Chọn Engineer, Chat hoặc Email theo nội dung cần dịch.', ''),
+            ('Kiểu dịch    ›', 'Chọn Engineer, Chat, Email hoặc Công việc chuyên nghiệp.', ''),
             ('API / Model    ›', 'Chọn dịch vụ và model đã cấu hình trong app.', ''),
             ('Tốc độ dịch    ›', 'Chọn Cực nhanh, Nhanh hoặc Chuẩn.', ''),
             ('Thoát ứng dụng', 'Chọn mục này trong menu thật để thoát hẳn ứng dụng.', 'guideTrayQuitDemo'),

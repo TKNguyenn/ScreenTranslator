@@ -59,7 +59,7 @@ from app.quickux.mouse_monitor import MouseSelectionMonitor
 from app.quickux.selection_worker import QuickSelectionWorker
 from app.ui.quick_toolbar import QuickToolbar
 from app.ui.quick_popup import QuickTranslationPopup
-from app.prompts import prompt_is_custom, validate_prompt_template
+from app.prompts import CONTEXT_LABELS, CONTEXT_PRESETS, prompt_is_custom, validate_prompt_template
 from app.ui.main_window import MainWindow
 from app.ui.usage_guide import UsageGuideDialog
 from app.ui.popup import TranslationPopup
@@ -134,9 +134,9 @@ class AppController(QObject):
         configured_context = config.translation.context_preset.strip().lower()
         self._context_preset = (
             saved_context
-            if saved_context in {"engineering", "chat", "email"}
+            if saved_context in CONTEXT_PRESETS
             else configured_context
-            if configured_context in {"engineering", "chat", "email"}
+            if configured_context in CONTEXT_PRESETS
             else "engineering"
         )
 
@@ -283,6 +283,7 @@ class AppController(QObject):
         self._main_window.reload_requested.connect(self._reload_config)
         self._main_window.save_providers_requested.connect(self._save_provider_configuration)
         self._main_window.save_prompt_requested.connect(self._save_prompt_override)
+        self._main_window.preserve_embedded_english_requested.connect(self._set_preserve_embedded_english)
         self._main_window.reset_prompt_requested.connect(self._reset_prompt_override)
         self._main_window.reset_all_prompts_requested.connect(self._reset_all_prompt_overrides)
         self._main_window.test_provider_requested.connect(self._test_provider_configuration)
@@ -1108,7 +1109,7 @@ class AppController(QObject):
 
     def _set_context_preset(self, preset: str) -> None:
         normalized = preset.strip().lower()
-        if normalized not in {"engineering", "chat", "email"}:
+        if normalized not in CONTEXT_PRESETS:
             self._show_error_dialog("Unsupported translation style", preset)
             self._tray.set_context_preset(self._context_preset)
             return
@@ -1116,13 +1117,19 @@ class AppController(QObject):
         self._context_preset = normalized
         self._runtime_settings.update(context_preset=normalized)
         self._refresh_tray_state()
-        labels = {
-            "engineering": "Engineer - kỹ thuật",
-            "chat": "Chat - hội thoại",
-            "email": "Email - công việc",
-        }
-        self._tray.notify("Kiểu dịch", f"Đã chuyển sang: {labels[normalized]}", 1800)
+        self._tray.notify("Kiểu dịch", f"Đã chuyển sang: {CONTEXT_LABELS[normalized]}", 1800)
         logger.info("Translation context preset changed to %s", normalized)
+
+    def _set_preserve_embedded_english(self, enabled: bool) -> None:
+        try:
+            self._config_store.update_nested(("translation", "preserve_embedded_english"), enabled)
+        except Exception as exc:
+            self._main_window.set_preserve_embedded_english(self._config.translation.preserve_embedded_english)
+            self._show_error_dialog("Prompt Editor", str(exc))
+            return
+        translation = replace(self._config.translation, preserve_embedded_english=enabled)
+        self._config = replace(self._config, translation=translation)
+        self._translation_worker.reload_prompts(self._prompt_overrides, translation)
 
     def _set_cache_enabled(self, enabled: bool) -> None:
         requested = bool(enabled)

@@ -41,12 +41,12 @@ def main():
     window = MainWindow(app, config)
     window.resize(1180, 800)
     window.show()
-    for index, name in enumerate(("overview", "providers", "prompts", "region", "quick-ux", "pdf")):
+    for index, name in enumerate(("overview", "providers", "prompts", "region", "quick-ux", "pdf", "settings")):
         window._nav.setCurrentRow(index)
         app.processEvents()
         window.grab().save(str(output / (name + ".png")))
     window.resize(900, 620)
-    for index in range(6):
+    for index in range(7):
         window._nav.setCurrentRow(index)
         app.processEvents()
         window.grab().save(str(output / f"compact-{index}.png"))

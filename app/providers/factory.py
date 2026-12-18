@@ -25,26 +25,39 @@ def resolve_provider_profile(
     return name, profile
 
 
-def create_translation_provider(
+def resolve_provider_backend(
     config: AppConfig,
     profile_name: str | None = None,
-) -> TranslationProvider:
+) -> tuple[str, ProviderProfile, str]:
+    """Resolve the factory's effective route without opening clients or usage stores."""
     name, profile = resolve_provider_profile(config, profile_name)
     values = provider_profile_to_dict(profile)
     if name.casefold() == "trial":
         values["type"] = "ai_trial"
     if is_trial_profile(values):
         profile = provider_profile_from_dict(values)
-        if not profile.api_key:
-            raise RuntimeError("Trial chưa có API key. Liên hệ người phát triển để nhận key riêng.")
-        return TrialProvider(profile_name=name, profile=profile,
-                             usage=TrialUsageStore(config.data_dir / "trial_usage.json"))
+        return name, profile, "ai_trial"
     provider_type = profile.type.lower().strip()
     if provider_type in {"openai_compatible", "openai-compatible", "compatible", "auto", ""}:
         provider_type = infer_google_provider_type(profile.base_url) or provider_type
         from app.providers.microsoft_provider import is_microsoft_url
         if is_microsoft_url(profile.base_url):
             provider_type = "microsoft_translator"
+    if provider_type in {"openai-compatible", "compatible"}:
+        provider_type = "openai_compatible"
+    return name, profile, provider_type
+
+
+def create_translation_provider(
+    config: AppConfig,
+    profile_name: str | None = None,
+) -> TranslationProvider:
+    name, profile, provider_type = resolve_provider_backend(config, profile_name)
+    if provider_type == "ai_trial":
+        if not profile.api_key:
+            raise RuntimeError("Trial chưa có API key. Liên hệ người phát triển để nhận key riêng.")
+        return TrialProvider(profile_name=name, profile=profile,
+                             usage=TrialUsageStore(config.data_dir / "trial_usage.json"))
     if provider_type in {"google_translate_web", "google_cloud_translate"}:
         return create_google_provider(name, profile, provider_type=provider_type)
     if provider_type == "microsoft_translator":

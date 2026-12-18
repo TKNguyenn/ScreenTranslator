@@ -74,7 +74,7 @@ class UsageGuideTests(unittest.TestCase):
             'provider_profile': 'fixture', 'target_language': 'en', 'onboarding_seen': True,
         })
 
-    def test_tray_help_opens_real_guide(self):
+    def make_tray(self):
         def noop(*args):
             pass
 
@@ -84,11 +84,29 @@ class UsageGuideTests(unittest.TestCase):
             on_open_main_window=noop, on_translate=noop, on_translate_replace=noop,
             on_region_translate=noop, region_translate_enabled=True, quick_auto_enabled=True,
             on_quick_auto_toggle=noop, on_open_quick_settings=noop, on_target_language=noop,
-            on_provider=noop, on_performance_mode=noop, on_context_preset=noop,
+            on_provider=noop, on_performance_mode=noop,
+            on_context_preset=lambda preset: AppController._set_context_preset(self.controller, preset),
             on_cache_enabled=noop, on_show_diagnostics=noop, on_reload_config=noop, on_quit=noop,
             on_open_usage_guide=self.controller._show_usage_guide,
         )
         self.addCleanup(tray._tray.deleteLater)
+        return tray
+
+    def test_work_style_in_tray_and_prompt_editor(self):
+        tray = self.controller._tray = self.make_tray()
+        self.controller._refresh_tray_state = lambda: None
+        action = tray._context_actions['work']
+        with patch.object(tray, 'notify'):
+            action.trigger()
+        self.assertEqual(self.store.load()['context_preset'], 'work')
+        combo = self.window._prompt_style_combo
+        combo.setCurrentIndex(combo.findData('work'))
+        self.assertEqual(combo.currentText(), 'Công việc chuyên nghiệp')
+        self.assertEqual(action.text(), combo.currentText())
+        self.assertIn('workplace', self.window._prompt_preview.toPlainText())
+
+    def test_tray_help_opens_real_guide(self):
+        tray = self.make_tray()
         tray._guide_action.trigger()
         self.assertTrue(self.controller._usage_guide.isVisible())
 

@@ -81,6 +81,7 @@ class MainWindow(QMainWindow):
     reload_requested = Signal()
     save_providers_requested = Signal(object, str)
     save_prompt_requested = Signal(str, str, str)
+    preserve_embedded_english_requested = Signal(bool)
     reset_prompt_requested = Signal(str, str)
     reset_all_prompts_requested = Signal()
     test_provider_requested = Signal(str, object)
@@ -555,10 +556,10 @@ class MainWindow(QMainWindow):
     def _build_prompt_page(self) -> QWidget:
         page, layout = self._page_container(
             "Prompt Editor",
-            "Tùy chỉnh prompt độc lập theo 3 tốc độ và 3 kiểu dịch. Mặc định app dùng prompt gốc; "
+            f"Tùy chỉnh prompt độc lập theo 3 tốc độ và {len(CONTEXT_LABELS)} kiểu dịch. Mặc định app dùng prompt gốc; "
             "chỉ khi bấm Lưu tùy chỉnh thì prompts.json mới lưu override cho đúng cặp đang chọn.",
         )
-        self._google_prompt_note = QLabel("Google dịch trực tiếp, không dùng prompt / Engineer / Chat / Email hay tốc độ AI. "
+        self._google_prompt_note = QLabel("Google dịch trực tiếp, không dùng prompt, kiểu dịch hay tốc độ AI. "
                                           "Các prompt đã lưu được giữ lại cho provider AI.")
         self._google_prompt_note.setWordWrap(True)
         self._google_prompt_note.setProperty("infoBanner", True)
@@ -567,12 +568,18 @@ class MainWindow(QMainWindow):
 
         selector = QGroupBox("Chọn prompt cần chỉnh")
         selector_form = QFormLayout(selector)
+        self._preserve_english = QCheckBox("Giữ nguyên từ tiếng Anh xen kẽ")
+        self._preserve_english.setToolTip(
+            "Giữ từ tiếng Anh trong câu tiếng Việt. Câu hoàn toàn bằng tiếng Anh vẫn được dịch bình thường.")
+        self._preserve_english.toggled.connect(self._refresh_prompt_preview)
+        self._preserve_english.clicked[bool].connect(self.preserve_embedded_english_requested)
+        selector_form.addRow("Mọi tốc độ và kiểu dịch (tự lưu)", self._preserve_english)
         self._prompt_mode_combo = QComboBox()
         for mode in ("ultra_fast", "fast", "quality"):
             self._prompt_mode_combo.addItem(PERFORMANCE_LABELS[mode], mode)
         self._prompt_style_combo = QComboBox()
-        for style in ("engineering", "chat", "email"):
-            self._prompt_style_combo.addItem(CONTEXT_LABELS[style], style)
+        for style, label in CONTEXT_LABELS.items():
+            self._prompt_style_combo.addItem(label, style)
         self._prompt_status = QLabel("Mặc định")
         self._prompt_status.setStyleSheet("font-weight: 600;")
         selector_form.addRow("Tốc độ:", self._prompt_mode_combo)
@@ -696,10 +703,7 @@ class MainWindow(QMainWindow):
         return page
 
     def _build_pdf_page(self) -> QWidget:
-        page, layout = self._page_container(
-            "Dịch PDF",
-            "Trang này được giữ sẵn cho giai đoạn tiếp theo. V0.4.0 chưa triển khai chức năng PDF.",
-        )
+        page, layout = self._page_container("Dịch PDF", "")
         card = QFrame()
         card.setProperty("glassCard", True)
         card.setFrameShape(QFrame.StyledPanel)
@@ -710,7 +714,7 @@ class MainWindow(QMainWindow):
             "• Dịch từng trang / toàn tài liệu\n"
             "• Giữ bố cục gốc hoặc hiển thị song ngữ\n"
             "• OCR fallback cho PDF scan\n"
-            "• Tái sử dụng provider/model/cache hiện tại"
+            "• Chọn provider/model AI để dịch"
         )
         label.setWordWrap(True)
         card_layout.addWidget(label)
@@ -920,6 +924,9 @@ class MainWindow(QMainWindow):
         return combo
 
     # ------------------------------------------------------------- config state
+    def set_preserve_embedded_english(self, enabled: bool) -> None:
+        self._preserve_english.setChecked(enabled)
+
     def load_config(
         self,
         config: AppConfig,
@@ -931,6 +938,7 @@ class MainWindow(QMainWindow):
         prompt_overrides: Mapping[str, Any] | None = None,
     ) -> None:
         self._config = config
+        self.set_preserve_embedded_english(config.translation.preserve_embedded_english)
         self._prompt_overrides = normalize_prompt_overrides(prompt_overrides)
         hotkeys = config.hotkeys
         self._overview_shortcuts.setText(
@@ -1345,7 +1353,7 @@ class MainWindow(QMainWindow):
         answer = QMessageBox.question(
             self,
             "Reset toàn bộ prompt",
-            "Xóa tất cả prompt tùy chỉnh và quay về mặc định cho cả 9 tổ hợp?",
+            "Xóa tất cả prompt tùy chỉnh và quay về mặc định cho mọi tốc độ và kiểu dịch?",
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No,
         )
@@ -1372,6 +1380,7 @@ class MainWindow(QMainWindow):
                 target_language=self._runtime_target_language,
                 context_preset=style,
                 glossary="",
+                preserve_embedded_english=self._preserve_english.isChecked(),
             )
         except Exception as exc:
             rendered = f"LỖI PREVIEW: {exc}"

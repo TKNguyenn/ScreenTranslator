@@ -37,7 +37,10 @@ class PromptCatalogTests(unittest.TestCase):
             store.set_override(
                 "quality", "email", "CUSTOM QUALITY EMAIL -> {target_language}"
             )
+            store.set_override("quality", "work", "Work: {style} -> {target_language}")
             overrides = store.read_overrides()
+            self.assertIn("workplace", build_translation_instructions(
+                "vi", "en", "work", "quality", prompt_overrides=overrides))
             self.assertEqual(
                 overrides["fast"]["engineering"],
                 "CUSTOM FAST ENG -> {target_language}",

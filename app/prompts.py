@@ -58,7 +58,6 @@ ENGINEERING_TERMS = (
 )
 
 PERFORMANCE_MODES: tuple[str, ...] = ("ultra_fast", "fast", "quality")
-CONTEXT_PRESETS: tuple[str, ...] = ("engineering", "chat", "email")
 
 PERFORMANCE_LABELS: dict[str, str] = {
     "ultra_fast": "Cực nhanh",
@@ -70,16 +69,19 @@ CONTEXT_LABELS: dict[str, str] = {
     "engineering": "Engineer - kỹ thuật",
     "chat": "Chat - hội thoại",
     "email": "Email - công việc",
+    "work": "Công việc chuyên nghiệp",
 }
+CONTEXT_PRESETS = tuple(CONTEXT_LABELS)
 
 STYLE_DESCRIPTIONS: dict[str, str] = {
     "engineering": "industrial automation, robotics, manufacturing, software, engineering",
     "chat": "natural conversational chat",
     "email": "professional business email",
+    "work": "clear, courteous, professional workplace communication",
 }
 
 # These are intentionally templates rather than fully-rendered prompts. The Prompt
-# Editor exposes the same defaults to users and lets them override each of the nine
+# Editor exposes the same defaults to users and lets them override each of the
 # performance/style combinations independently.
 DEFAULT_PROMPT_TEMPLATES: dict[str, dict[str, str]] = {
     "ultra_fast": {
@@ -95,6 +97,13 @@ DEFAULT_PROMPT_TEMPLATES: dict[str, dict[str, str]] = {
         "email": (
             "Translate directly to {target_language} as a professional email. "
             "Preserve meaning and tone. No analysis or explanation. "
+            "Output translation only."
+        ),
+        "work": (
+            "Translate to {target_language} in concise, courteous written workplace language. "
+            "Use natural professional phrasing. Avoid slang and email formalities. "
+            "Preserve intent, status and deadlines. Distinguish milestones from chronological order. "
+            "Do not add sign-offs. "
             "Output translation only."
         ),
     },
@@ -114,6 +123,15 @@ DEFAULT_PROMPT_TEMPLATES: dict[str, dict[str, str]] = {
             "Translate from {source_language} to {target_language}. Return only the translation. "
             "Context: professional business email. Preserve code, identifiers, model numbers, units, protocols, "
             "URLs, and meaningful line breaks. Keep established technical terms unchanged when appropriate."
+        ),
+        "work": (
+            "Translate from {source_language} to {target_language} as a concise written workplace message. "
+            "Use local professional phrasing suited to the intent: a progress update, confirmation, "
+            "proposal or polite request. Avoid casual chat, stiff wording and email formalities. "
+            "Preserve task status, responsibilities, deadlines, uncertainty, technical terms and identifiers. "
+            "Distinguish specific points in time or milestones from chronological order. "
+            "Do not add sign-offs or commitments. "
+            "Return only the translation."
         ),
     },
     "quality": {
@@ -142,6 +160,20 @@ DEFAULT_PROMPT_TEMPLATES: dict[str, dict[str, str]] = {
             "Preserve code, variable names, file paths, URLs, model numbers, units, and protocol names.\n"
             "Do not invent missing information.\n"
             "Use professional, natural business language while preserving the original intent."
+        ),
+        "work": (
+            "Translate from {source_language} to {target_language}. Return only the translation.\n"
+            "Write as a local professional would in a concise written workplace message. "
+            "Adapt the register to the target language. For Traditional Chinese, use natural Taiwanese business writing. "
+            "Prefer direct, courteous wording. Avoid conversational fillers, bureaucratic phrasing and email formalities.\n"
+            "Match the intent: report progress clearly, confirm facts precisely, frame proposals as suggestions "
+            "and make requests politely. Preserve the original level of respect without assuming seniority. "
+            "Do not add sign-offs or commitments.\n"
+            "Preserve who is responsible, task status, deadlines, conditions and uncertainty. "
+            "Keep requests distinct from instructions, and planned work distinct from completed work.\n"
+            "Distinguish reference points or milestones from chronological order. For example, Vietnamese "
+            "'theo các mốc thời gian' refers to specific points in time, not simply sorting events by date.\n"
+            "Preserve technical meaning, identifiers, code, numbers, units, URLs and meaningful line breaks."
         ),
     },
 }
@@ -239,6 +271,7 @@ def render_prompt_template(
     target_language: str,
     context_preset: str,
     glossary: str = "",
+    preserve_embedded_english: bool = False,
 ) -> str:
     validate_prompt_template(template)
     style = _normalize_style(context_preset)
@@ -253,6 +286,23 @@ def render_prompt_template(
         rendered = template.format_map(values)
     except (KeyError, ValueError) as exc:
         raise ValueError(f"Không thể render prompt: {exc}") from exc
+    rendered += (
+        "\nPreserve explicit forms of address, names, titles, honorifics, greetings and expressions of respect, "
+        "including sentence-final ones. Translate and reposition them naturally in the target language. "
+        "Never invent an addressee or add any of these elements when absent."
+    )
+    if target_language == "zh-Hant":
+        rendered += (
+            " For example, a closing Vietnamese 'thưa sếp' can become an opening '主管，'. "
+            "Without such an address, do not insert '主管'."
+        )
+    if preserve_embedded_english:
+        rendered += (
+            "\nWhen English words or phrases (e.g. timeline) are embedded in a Vietnamese sentence, "
+            "keep them exactly as written, including capitalization. Translate the surrounding text "
+            "naturally without adding equivalent translations or repeating their meaning. "
+            "Translate sentences written entirely in English normally."
+        )
     return rendered.strip()
 
 
@@ -264,6 +314,7 @@ def build_translation_instructions(
     *,
     prompt_overrides: Mapping[str, Any] | None = None,
     glossary: str = "",
+    preserve_embedded_english: bool = False,
 ) -> str:
     template, _ = resolve_prompt_template(
         performance_mode=performance_mode,
@@ -276,6 +327,7 @@ def build_translation_instructions(
         target_language=target_language,
         context_preset=context_preset,
         glossary=glossary,
+        preserve_embedded_english=preserve_embedded_english,
     )
 
 

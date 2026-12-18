@@ -41,9 +41,39 @@ class OceanUiTests(unittest.TestCase):
         self.window.allow_close()
         self.window.close()
 
+    def test_embedded_english_autosave_preview_and_rollback(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock, patch
+        from app.controller import AppController
+        from app.services.config_store import ConfigFileStore
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "config.json"
+            controller = Mock(_config=self.config, _main_window=self.window,
+                              _config_store=ConfigFileStore(path), _prompt_overrides={})
+            self.window.preserve_embedded_english_requested.connect(
+                lambda value: AppController._set_preserve_embedded_english(controller, value))
+            box = self.window._preserve_english
+            self.assertFalse(box.isChecked())
+            base = self.window._prompt_preview.toPlainText()
+            box.click()
+            self.assertIn("timeline", self.window._prompt_preview.toPlainText())
+            with patch.dict(os.environ, APP_CONFIG_PATH=str(path)):
+                saved = AppConfig.load().translation
+            self.assertTrue(saved.preserve_embedded_english)
+            controller._translation_worker.reload_prompts.assert_called_once_with({}, saved)
+            with patch.object(controller._config_store, "update_nested", side_effect=OSError("disk full")):
+                box.click()
+            controller._show_error_dialog.assert_called_once()
+            self.assertTrue(box.isChecked())
+            box.click()
+            self.assertEqual(self.window._prompt_preview.toPlainText(), base)
+            self.assertFalse(controller._config_store.read()["translation"]["preserve_embedded_english"])
+
     def test_all_navigation_pages_preserved_and_icons_loaded(self):
         self.assertFalse(asset_icon().isNull())
         self.assertEqual(self.window._nav.count(), 7)
+        self.assertEqual(self.window._pages.count(), 7)
         for index in range(7):
             self.assertFalse(self.window._nav.item(index).icon().isNull())
             self.window._nav.setCurrentRow(index)

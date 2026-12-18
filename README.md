@@ -16,7 +16,7 @@ Giao diện Dark Ocean với nền xanh biển sâu, điểm nhấn Cyan–Emera
 | **Dịch và thay thế** | Thay văn bản đang chọn trong ô nhập bằng bản dịch, không tự nhấn Enter hay gửi tin nhắn. |
 | **Popup linh hoạt** | Kéo để di chuyển, kéo cạnh hoặc góc để đổi kích thước; ghim cửa sổ, xem văn bản gốc và sao chép kết quả. |
 | **Nhiều dịch vụ dịch** | Dùng Google Translate Free, Microsoft Translator, Google Cloud Translation hoặc API tương thích OpenAI. |
-| **Tùy chỉnh cách dịch với AI** | Chọn model, phong cách Engineer / Chat / Email, chỉnh prompt và bật streaming khi dịch vụ hỗ trợ. |
+| **Tùy chỉnh cách dịch với AI** | Chọn model, phong cách Engineer / Chat / Email / Công việc chuyên nghiệp, chỉnh prompt và bật streaming khi dịch vụ hỗ trợ. |
 | **Quản lý cấu hình** | Thêm, kiểm tra, nhập và xuất danh sách provider/model cùng các prompt riêng. |
 | **Cài đặt hotkey** | Đổi phím tắt dịch bôi đen, thay thế, OCR vùng màn hình, Live Translate và ngôn ngữ đích ngay trong app. |
 | **Dùng hằng ngày** | Chạy dưới khay hệ thống, gọi bằng phím tắt và dùng cache để tái sử dụng kết quả dịch. |
@@ -57,6 +57,8 @@ Trong **Provider & Model**, bạn có thể chọn dịch vụ phù hợp:
 | **AI / API tương thích OpenAI** | Địa chỉ API, API key và model của nhà cung cấp | Muốn điều chỉnh cách diễn đạt bằng prompt và phong cách dịch. |
 
 Sau khi chỉnh provider/model, bấm **Lưu & áp dụng**. Với Google và Microsoft, app dịch trực tiếp; prompt, phong cách AI và streaming không áp dụng.
+
+Trong **Prompt Editor**, bật **Giữ nguyên từ tiếng Anh xen kẽ** để yêu cầu AI giữ các từ như `timeline` trong câu tiếng Việt. Câu hoàn toàn bằng tiếng Anh vẫn được dịch bình thường. Tùy chọn mặc định tắt, tự lưu khi thay đổi và áp dụng cho mọi tốc độ và kiểu dịch, kể cả prompt tùy chỉnh.
 
 Để dùng **Microsoft Translator**, bấm **+ Microsoft**, nhập **Key 1 hoặc Key 2**, rồi nhập Region đúng với Azure resource (mặc định `southeastasia`). App dùng endpoint **Text Translation** `https://api.cognitive.microsofttranslator.com`, hỗ trợ phát hiện ngôn ngữ và tiếng Trung phồn thể. Bấm **Kiểm tra Microsoft Translator**, chọn Microsoft ở **Provider đang áp dụng**, rồi **Lưu & áp dụng**.
 

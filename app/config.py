@@ -109,6 +109,8 @@ class TranslationSection:
         }
     )
 
+    preserve_embedded_english: bool = False
+
     def streaming_enabled_for(self, performance_mode: str) -> bool:
         mode = str(performance_mode).strip().lower()
         return bool(self.streaming.get(mode, False))
@@ -566,6 +568,8 @@ def _build_translation_section(values: dict[str, Any]) -> TranslationSection:
             if mode in raw_streaming:
                 defaults[mode] = bool(raw_streaming[mode])
     filtered["streaming"] = defaults
+    if not isinstance(filtered.get("preserve_embedded_english", False), bool):
+        raise ValueError("translation.preserve_embedded_english must be true/false")
     return TranslationSection(**filtered)
 
 

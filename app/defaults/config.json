@@ -11,6 +11,7 @@
     "context_preset": "engineering",
     "prompt_version": "v5",
     "cache_enabled": true,
+    "preserve_embedded_english": false,
     "performance_mode": "fast",
     "prompt_catalog_path": "prompts.json"
   }

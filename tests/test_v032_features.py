@@ -12,7 +12,7 @@ class V032FeatureSourceTests(unittest.TestCase):
         source = (ROOT / "app" / "ui" / "main_window.py").read_text(encoding="utf-8")
         self.assertIn('self._nav.addItem("Prompt Editor")', source)
         self.assertIn('("ultra_fast", "fast", "quality")', source)
-        self.assertIn('("engineering", "chat", "email")', source)
+        self.assertIn("self._prompt_style_combo", source)
         self.assertIn("reset_all_prompts_requested", source)
         self.assertIn("Lưu tùy chỉnh", source)
 

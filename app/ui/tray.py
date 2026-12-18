@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QApplication, QMenu, QStyle, QSystemTrayIcon
 
 from app.config import ProviderProfile
 from app.languages import TRAY_TARGET_LANGUAGES
+from app.prompts import CONTEXT_LABELS
 from app.version import APP_VERSION
 from app.ui.theme import asset_icon
 
@@ -16,13 +17,6 @@ PERFORMANCE_MODES = (
     ("fast", "Nhanh - ưu tiên tốc độ"),
     ("quality", "Chuẩn - ưu tiên chất lượng"),
 )
-
-CONTEXT_PRESETS = (
-    ("engineering", "Engineer - kỹ thuật"),
-    ("chat", "Chat - hội thoại"),
-    ("email", "Email - công việc"),
-)
-
 
 class TrayIcon:
     def __init__(
@@ -142,7 +136,7 @@ class TrayIcon:
         context_menu = self._menu.addMenu("Kiểu dịch")
         context_group = QActionGroup(context_menu)
         context_group.setExclusive(True)
-        for preset, label in CONTEXT_PRESETS:
+        for preset, label in CONTEXT_LABELS.items():
             action = QAction(label, context_menu)
             action.setCheckable(True)
             action.setData(preset)

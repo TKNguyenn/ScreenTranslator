@@ -427,60 +427,8 @@ class OpenAICompatibleProvider(TranslationProvider):
         headers.update(self._profile.extra_headers)
         return headers
 
-    def _build_payload(
-        self,
-        mode: str,
-        request: TranslationRequest,
-        instructions: str,
-        streaming: bool = False,
-    ) -> dict[str, Any]:
-        user_text = (json.dumps({"selected_text": request.source_text}, ensure_ascii=False)
-                     if request.mode == RequestMode.EXPLAIN else request.source_text)
-        if mode == "responses":
-            payload: dict[str, Any] = {
-                "model": self._model,
-                "instructions": instructions,
-                "input": user_text,
-            }
-            if self._profile.max_output_tokens is not None:
-                payload["max_output_tokens"] = self._profile.max_output_tokens
-        elif mode == "chat_completions":
-            payload = {
-                "model": self._model,
-                "messages": [
-                    {"role": "system", "content": instructions},
-                    {"role": "user", "content": user_text},
-                ],
-            }
-            if self._profile.max_output_tokens is not None:
-                # max_tokens remains the broadest third-party-compatible field.
-                # Gateways that require max_completion_tokens can override it via
-                # endpoint_extra_body and leave max_output_tokens unset.
-                payload["max_tokens"] = self._profile.max_output_tokens
-        elif mode == "completions":
-            payload = {
-                "model": self._model,
-                "prompt": (
-                    f"{instructions}\n\n"
-                    "Text to translate:\n"
-                    f"{request.source_text}\n\n"
-                    "Translation:"
-                ),
-            }
-            if self._profile.max_output_tokens is not None:
-                payload["max_tokens"] = self._profile.max_output_tokens
-        else:
-            raise ValueError(f"Unsupported endpoint mode: {mode}")
-
-        if self._profile.temperature is not None:
-            payload["temperature"] = self._profile.temperature
-        if streaming:
-            payload["stream"] = True
-
-        self._merge_extra_payload(payload, self._profile.extra_body, mode)
-        endpoint_extra = self._profile.endpoint_extra_body.get(mode, {})
-        self._merge_extra_payload(payload, endpoint_extra, mode)
-        return payload
+    def _build_payload(self, mode, request, instructions, streaming=False):
+        return build_translation_payload(self._profile, self._model, mode, request, instructions, streaming)
 
     @staticmethod
     def _merge_extra_payload(
@@ -711,3 +659,52 @@ class OpenAICompatibleProvider(TranslationProvider):
             supported = ", ".join(("auto",) + SUPPORTED_ENDPOINT_MODES)
             raise ValueError(f"Unsupported endpoint_mode '{mode}'. Supported: {supported}")
         return normalized
+
+def build_translation_payload(profile, model, mode, request, instructions, streaming=False):
+    user_text = (json.dumps({"selected_text": request.source_text}, ensure_ascii=False)
+                 if request.mode == RequestMode.EXPLAIN else request.source_text)
+    if mode == "responses":
+        payload: dict[str, Any] = {
+            "model": model,
+            "instructions": instructions,
+            "input": user_text,
+        }
+        if profile.max_output_tokens is not None:
+            payload["max_output_tokens"] = profile.max_output_tokens
+    elif mode == "chat_completions":
+        payload = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": instructions},
+                {"role": "user", "content": user_text},
+            ],
+        }
+        if profile.max_output_tokens is not None:
+            # max_tokens remains the broadest third-party-compatible field.
+            # Gateways that require max_completion_tokens can override it via
+            # endpoint_extra_body and leave max_output_tokens unset.
+            payload["max_tokens"] = profile.max_output_tokens
+    elif mode == "completions":
+        payload = {
+            "model": model,
+            "prompt": (
+                f"{instructions}\n\n"
+                "Text to translate:\n"
+                f"{request.source_text}\n\n"
+                "Translation:"
+            ),
+        }
+        if profile.max_output_tokens is not None:
+            payload["max_tokens"] = profile.max_output_tokens
+    else:
+        raise ValueError(f"Unsupported endpoint mode: {mode}")
+
+    if profile.temperature is not None:
+        payload["temperature"] = profile.temperature
+    if streaming:
+        payload["stream"] = True
+
+    OpenAICompatibleProvider._merge_extra_payload(payload, profile.extra_body, mode)
+    endpoint_extra = profile.endpoint_extra_body.get(mode, {})
+    OpenAICompatibleProvider._merge_extra_payload(payload, endpoint_extra, mode)
+    return payload

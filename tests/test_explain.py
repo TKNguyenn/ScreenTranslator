@@ -182,6 +182,12 @@ class ExplainWorkerTests(unittest.TestCase):
             worker._translate(translation)
             self.assertTrue(results[-1].cached)
             self.assertEqual(len(calls), 3)
+            worker._config = TranslationSection(preserve_embedded_english=True)
+            worker._translate(translation)
+            self.assertEqual(len(calls), 4)
+            self.assertIn('timeline', calls[-1]['messages'][0]['content'])
+            worker._translate(explain_request())
+            self.assertEqual(calls[-1]['messages'][0]['content'], prompts.build_explain_instructions('vi'))
 
     def test_machine_translation_and_unconfigured_provider_report_ai_configuration(self):
         from app.providers.microsoft_provider import MicrosoftTranslationProvider

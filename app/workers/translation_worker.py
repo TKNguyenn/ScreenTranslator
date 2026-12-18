@@ -33,6 +33,7 @@ class RuntimeReloadTask:
 @dataclass(frozen=True)
 class PromptReloadTask:
     prompt_overrides: dict[str, dict[str, str]]
+    config: TranslationSection | None = None
 
 
 class TranslationWorker:
@@ -89,9 +90,10 @@ class TranslationWorker:
             )
         )
 
-    def reload_prompts(self, prompt_overrides: Mapping[str, Any] | None) -> None:
+    def reload_prompts(self, prompt_overrides: Mapping[str, Any] | None,
+                       config: TranslationSection | None = None) -> None:
         """Queue prompt updates without rebuilding the active provider."""
-        self._queue.put(PromptReloadTask(self._clone_prompt_overrides(prompt_overrides)))
+        self._queue.put(PromptReloadTask(self._clone_prompt_overrides(prompt_overrides), config))
 
     def _run(self) -> None:
         while True:
@@ -105,6 +107,8 @@ class TranslationWorker:
                 self._reload_runtime(task.provider, task.config, task.prompt_overrides)
                 continue
             if isinstance(task, PromptReloadTask):
+                if task.config is not None:
+                    self._config = task.config
                 self._prompt_overrides = task.prompt_overrides
                 logger.info("Prompt catalog reloaded with %s custom modes", len(task.prompt_overrides))
                 continue
@@ -190,6 +194,7 @@ class TranslationWorker:
                     context_preset=request.context_preset,
                     performance_mode=request.performance_mode,
                     prompt_overrides=self._prompt_overrides,
+                    preserve_embedded_english=self._config.preserve_embedded_english,
                 )
                 cache_version = self._prompt_cache_version(request, instructions)
                 cache_context = request.context_preset
