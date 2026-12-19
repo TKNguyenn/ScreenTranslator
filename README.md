@@ -19,6 +19,9 @@
 ## Bắt đầu trong một phút
 
 1. Tải [AI-Screen-Translator-0.6.2-Setup.exe](https://github.com/TKNguyenn/ScreenTranslator/releases/download/v0.6.2/AI-Screen-Translator-0.6.2-Setup.exe) và cài vào thư mục bạn có quyền ghi trên Windows 10/11 x64. Bộ cài đã kèm Python và OCR, không cần quyền quản trị.
+
+   > **Windows SmartScreen** có thể hiện “Windows protected your PC” vì bộ cài chưa có chữ ký số. Cảnh báo này tự nó không có nghĩa là Windows đã phát hiện virus. Nếu bạn đã xác minh bộ cài đến từ [GitHub Releases chính thức](https://github.com/TKNguyenn/ScreenTranslator/releases/tag/v0.6.2) và tin tưởng tệp, bấm **More info → Run anyway** để tiếp tục.
+
 2. Mở app, kết nối Internet rồi bôi đen một câu trong trình duyệt. Chọn **VI** để dịch sang tiếng Việt, **EN** sang tiếng Anh hoặc **繁** sang tiếng Trung phồn thể.
 3. Nếu thanh công cụ không hiện, nhấn **Alt+T**. Nếu chữ nằm trong ảnh hoặc bản vẽ, nhấn **Alt+S**, kéo khung quanh chữ rồi thả chuột.
 

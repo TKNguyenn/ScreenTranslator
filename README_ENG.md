@@ -19,6 +19,9 @@
 ## Your first translation
 
 1. Download [AI-Screen-Translator-0.6.2-Setup.exe](https://github.com/TKNguyenn/ScreenTranslator/releases/download/v0.6.2/AI-Screen-Translator-0.6.2-Setup.exe) and install it in a writable folder on Windows 10/11 x64. Python and OCR are bundled. No administrator access is required.
+
+   > **Windows SmartScreen** may show “Windows protected your PC” because the installer is unsigned. This warning alone does not mean Windows has detected a virus. If you’ve verified that the installer came from the [official GitHub release](https://github.com/TKNguyenn/ScreenTranslator/releases/tag/v0.6.2) and trust the file, click **More info → Run anyway** to continue.
+
 2. Open the app with an internet connection and select a sentence in your browser. Click **VI** for Vietnamese, **EN** for English or **繁** for Traditional Chinese.
 3. If the toolbar doesn’t appear, press **Alt+T**. For text inside an image or drawing, press **Alt+S**, drag a box around the text and release.
 
