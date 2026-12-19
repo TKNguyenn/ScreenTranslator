@@ -15,6 +15,7 @@ def application_root() -> Path:
 
 
 PROJECT_ROOT = application_root()
+THINKING_EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh")
 
 DEFAULT_ENDPOINT_PATHS = {
     "responses": "/responses",
@@ -145,6 +146,7 @@ class ProviderProfile:
     extra_body: dict[str, Any] = field(default_factory=dict)
     endpoint_extra_body: dict[str, dict[str, Any]] = field(default_factory=dict)
     streaming_override: dict[str, bool] = field(default_factory=dict)
+    thinking_effort: dict[str, str] = field(default_factory=dict)
 
     def streaming_override_for(self, performance_mode: str) -> bool | None:
         mode = str(performance_mode).strip().lower()
@@ -441,6 +443,12 @@ def provider_profile_from_dict(values: dict[str, Any]) -> ProviderProfile:
                     f"streaming_override.{mode} must be true/false, got {value!r}"
                 )
     filtered["streaming_override"] = override
+    efforts = filtered.get("thinking_effort", {})
+    if not isinstance(efforts, dict):
+        raise ValueError("thinking_effort must be an object")
+    for key, level in efforts.items():
+        if key not in ("ultra_fast", "fast", "quality", "explain") or level not in THINKING_EFFORTS:
+            raise ValueError(f"Invalid thinking_effort.{key}: {level!r}")
 
     return ProviderProfile(**filtered)
 

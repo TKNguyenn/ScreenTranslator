@@ -171,7 +171,10 @@ class TranslationWorker:
         # V0.3.2 fingerprints the fully-rendered effective prompt. Custom prompt
         # edits therefore can never reuse a translation produced by an older prompt.
         digest = hashlib.sha256(instructions.encode("utf-8")).hexdigest()[:16]
-        return f"{self._config.prompt_version}:{request.performance_mode}:{digest}"
+        version = f"{self._config.prompt_version}:{request.performance_mode}:{digest}"
+        resolve = getattr(self._provider, "thinking_effort_for", None)
+        effort = resolve(request) if resolve else None
+        return f"{version}:effort={effort}" if effort else version
 
     def _emit_delta(self, request: TranslationRequest, delta: str) -> None:
         if not delta or self._on_progress is None:

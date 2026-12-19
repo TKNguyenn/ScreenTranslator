@@ -38,6 +38,27 @@ class GoogleUiTests(unittest.TestCase):
         self.window = MainWindow(self.app, self.config)
         self.addCleanup(self.close)
 
+    def test_effort_defaults_and_switching_between_profiles(self):
+        w = self.window
+        boxes = w._effort_combos
+        self.assertEqual(set(boxes), {"ultra_fast", "fast", "quality", "explain"})
+        self.assertTrue(all(box.currentText() == "Default" for box in boxes.values()))
+        boxes["fast"].setCurrentText("Low")
+        w._add_trial_provider()
+        self.assertFalse(w._effort_group.isHidden())
+        self.assertEqual(boxes["fast"].currentText(), "Default")
+        boxes["explain"].setCurrentText("High")
+        w._add_google_provider("Google Translate Free")
+        self.assertTrue(w._effort_group.isHidden())
+        w._add_microsoft_provider()
+        self.assertTrue(w._effort_group.isHidden())
+        w._load_provider_form("AI")
+        self.assertEqual(boxes["fast"].currentText(), "Low")
+        self.assertEqual(w._working_profiles["Trial"]["thinking_effort"], {"explain": "high"})
+        boxes["fast"].setCurrentIndex(0)
+        w._commit_current_form()
+        self.assertEqual(w._working_profiles["AI"]["thinking_effort"], {})
+
     def close(self):
         self.window.allow_close()
         self.window.close()

@@ -133,6 +133,9 @@ class OpenAICompatibleProvider(TranslationProvider):
     def streaming_override_for(self, performance_mode: str) -> bool | None:
         return self._profile.streaming_override_for(performance_mode)
 
+    def thinking_effort_for(self, request: TranslationRequest) -> str | None:
+        return _thinking_effort(self._profile, request)
+
     def translate(self, request: TranslationRequest, instructions: str) -> str:
         return self._translate_across_modes(
             request=request,
@@ -162,9 +165,14 @@ class OpenAICompatibleProvider(TranslationProvider):
         on_delta: Callable[[str], None] | None,
     ) -> str:
         modes = self._candidate_modes()
-        if request.mode == RequestMode.EXPLAIN:
+        effort = self.thinking_effort_for(request)
+        explain = request.mode == RequestMode.EXPLAIN
+        if effort or explain:
             modes = tuple(mode for mode in modes if mode != "completions")
             if not modes:
+                if not explain:
+                    raise ValueError("Thinking Effort cần Chat Completions hoặc Responses. "
+                                     "Chọn Default để dùng Completions.")
                 raise ValueError("Explain cần Chat Completions hoặc Responses. Hãy cấu hình trong Provider & Model.")
         failures: list[str] = []
 
@@ -184,6 +192,11 @@ class OpenAICompatibleProvider(TranslationProvider):
                     self._resolved_auto_mode = mode
                 return translated
             except ProviderHttpError as exc:
+                if effort and exc.status_code in (400, 422) and any(
+                    term in exc.body.lower() for term in ("reasoning", "effort", "thinking")
+                ):
+                    raise ValueError(f"Provider từ chối Thinking Effort '{effort}'. "
+                                     "Chọn Default hoặc mức khác trong Provider & Model.") from exc
                 failures.append(str(exc))
                 if index < len(modes) - 1 and self._endpoint_unsupported(exc):
                     logger.info(
@@ -207,7 +220,7 @@ class OpenAICompatibleProvider(TranslationProvider):
                 raise
             except ProviderResponseError as exc:
                 failures.append(f"{mode}: {exc}")
-                if request.mode != RequestMode.EXPLAIN and self._endpoint_mode == "auto" and index < len(modes) - 1:
+                if not effort and not explain and self._endpoint_mode == "auto" and index < len(modes) - 1:
                     logger.info(
                         "Provider profile %s returned an incompatible %s response; trying fallback",
                         self._profile_name,
@@ -471,6 +484,8 @@ class OpenAICompatibleProvider(TranslationProvider):
         """Extract one text delta from common OpenAI-compatible SSE shapes."""
         if mode == "responses":
             event_type = str(data.get("type", ""))
+            if "reasoning" in event_type or "thinking" in event_type:
+                return ""
             if event_type in {"response.output_text.delta", "response.refusal.delta"}:
                 delta = data.get("delta")
                 return delta if isinstance(delta, str) else ""
@@ -530,7 +545,7 @@ class OpenAICompatibleProvider(TranslationProvider):
         output = data.get("output")
         if isinstance(output, list):
             for item in output:
-                if not isinstance(item, dict):
+                if not isinstance(item, dict) or str(item.get("type", "")).startswith(("reasoning", "thinking")):
                     continue
                 content = item.get("content")
                 pieces.extend(cls._text_pieces(content))
@@ -592,7 +607,7 @@ class OpenAICompatibleProvider(TranslationProvider):
             if isinstance(part, str):
                 pieces.append(part)
                 continue
-            if not isinstance(part, dict):
+            if not isinstance(part, dict) or str(part.get("type", "")).startswith(("reasoning", "thinking")):
                 continue
 
             text = part.get("text")
@@ -660,6 +675,11 @@ class OpenAICompatibleProvider(TranslationProvider):
             raise ValueError(f"Unsupported endpoint_mode '{mode}'. Supported: {supported}")
         return normalized
 
+def _thinking_effort(profile: ProviderProfile, request: TranslationRequest) -> str | None:
+    key = "explain" if request.mode == RequestMode.EXPLAIN else request.performance_mode
+    return profile.thinking_effort.get(key)
+
+
 def build_translation_payload(profile, model, mode, request, instructions, streaming=False):
     user_text = (json.dumps({"selected_text": request.source_text}, ensure_ascii=False)
                  if request.mode == RequestMode.EXPLAIN else request.source_text)
@@ -707,4 +727,12 @@ def build_translation_payload(profile, model, mode, request, instructions, strea
     OpenAICompatibleProvider._merge_extra_payload(payload, profile.extra_body, mode)
     endpoint_extra = profile.endpoint_extra_body.get(mode, {})
     OpenAICompatibleProvider._merge_extra_payload(payload, endpoint_extra, mode)
+    effort = _thinking_effort(profile, request)
+    if effort and mode == "responses":
+        reasoning = payload.get("reasoning", {})
+        if not isinstance(reasoning, dict):
+            raise ValueError("Thinking Effort cần extra_body.reasoning dạng object hoặc chọn Default.")
+        payload["reasoning"] = {**reasoning, "effort": effort}
+    elif effort and mode == "chat_completions":
+        payload["reasoning_effort"] = effort
     return payload

@@ -128,7 +128,7 @@ class TrialTests(unittest.TestCase):
             store = ProviderCatalogStore(root / "providers.json")
             custom = {"base_url": "https://custom.invalid/v1", "api_key": "custom-key", "models": ["m"]}
             profile = trial(api_key="trial-key", model=MODELS[2], endpoint_mode="responses",
-                            streaming_override={"fast": True})
+                            streaming_override={"fast": True}, thinking_effort={"explain": "high"})
             store.replace_all({"Custom": custom, "Renamed Trial": provider_profile_to_dict(profile)})
             original = (root / "providers.json").read_bytes()
             (root / "config.json").write_text(json.dumps({"providers": {
@@ -142,6 +142,7 @@ class TrialTests(unittest.TestCase):
             self.assertEqual(restored.model, MODELS[2])
             self.assertEqual(restored.endpoint_mode, "responses")
             self.assertEqual(restored.streaming_override, {"fast": True})
+            self.assertEqual(restored.thinking_effort, {"explain": "high"})
             self.assertEqual(store.read()["Custom"], custom)
             self.assertEqual((root / "providers.json").read_bytes(), original)
 

@@ -27,7 +27,7 @@ def trial_profile_values(values: Mapping[str, Any]) -> dict[str, Any]:
     if endpoint not in {"auto", "responses", "chat_completions", "completions"}:
         raise ValueError("Trial: hãy chọn endpoint auto, responses, chat_completions hoặc completions.")
     overrides = values.get("streaming_override", {})
-    # Only key, selected model, endpoint mode and streaming are user-owned Trial settings.
+    # Keep Trial connection settings fixed while allowing per-mode controls.
     return {
         "type": TRIAL_TYPE,
         "base_url": TRIAL_BASE_URL,
@@ -36,4 +36,5 @@ def trial_profile_values(values: Mapping[str, Any]) -> dict[str, Any]:
         "model": model,
         "endpoint_mode": endpoint,
         "streaming_override": dict(overrides) if isinstance(overrides, dict) else {},
+        "thinking_effort": values.get("thinking_effort", {}),
     }

@@ -44,6 +44,15 @@ def run_self_check(report_path: Path) -> int:
         assert provider_profile_from_dict(portable_provider_entry(microsoft)).type == "microsoft_translator"
         report["checks"].append("Microsoft editor, region/catalog roundtrip and local monthly usage (no network)")
         window._add_trial_provider()
+        assert not window._effort_group.isHidden()
+        assert set(window._effort_combos) == {"ultra_fast", "fast", "quality", "explain"}
+        assert all(combo.itemText(0) == "Default" for combo in window._effort_combos.values())
+        for combo in window._effort_combos.values():
+            combo.setCurrentIndex(0)
+        window._effort_combos["explain"].setCurrentText("High")
+        window._commit_current_form()
+        assert window._working_profiles["Trial"]["thinking_effort"] == {"explain": "high"}
+        report["checks"].append("Thinking Effort defaults and independent Explain setting (in memory)")
         assert window._base_url_edit.isHidden() and window._models_list.isHidden()
         assert not window._endpoint_combo.isHidden() and window._endpoint_combo.isEnabled()
         assert not window._trial_group.isHidden()

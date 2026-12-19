@@ -37,7 +37,7 @@ from PySide6.QtWidgets import (
     QKeySequenceEdit,
 )
 
-from app.config import (AppConfig, HotkeySection, ProviderProfile, QuickUxSection,
+from app.config import (AppConfig, HotkeySection, ProviderProfile, QuickUxSection, THINKING_EFFORTS,
                         parse_hotkey_section, parse_quick_ux_section,
                         provider_profile_to_dict, provider_profile_from_dict)
 from app.prompts import (
@@ -468,6 +468,22 @@ class MainWindow(QMainWindow):
         stream_form.addRow("Fast:", self._stream_fast)
         stream_form.addRow("Quality:", self._stream_quality)
         editor_layout.addWidget(stream_group)
+
+        self._effort_group = QGroupBox("Thinking Effort")
+        effort_form = QFormLayout(self._effort_group)
+        self._effort_combos = {}
+        for key, label in (*PERFORMANCE_LABELS.items(), ("explain", "Explain")):
+            combo = QComboBox()
+            combo.addItem("Default")
+            for level in THINKING_EFFORTS:
+                combo.addItem("XHigh" if level == "xhigh" else level.capitalize(), level)
+            self._effort_combos[key] = combo
+            effort_form.addRow(label, combo)
+        hint = QLabel("Default dùng thiết lập của provider. Mức hỗ trợ tùy model và endpoint. "
+                      "Mức cao hơn có thể tăng thời gian phản hồi và chi phí.")
+        hint.setWordWrap(True)
+        effort_form.addRow(hint)
+        editor_layout.addWidget(self._effort_group)
 
         self._trial_group = QWidget()
         trial_layout = QVBoxLayout(self._trial_group)
@@ -1082,6 +1098,9 @@ class MainWindow(QMainWindow):
             self._set_stream_combo(self._stream_ultra, override.get("ultra_fast"))
             self._set_stream_combo(self._stream_fast, override.get("fast"))
             self._set_stream_combo(self._stream_quality, override.get("quality"))
+            efforts = data.get("thinking_effort", {})
+            for key, combo in self._effort_combos.items():
+                combo.setCurrentIndex(max(0, combo.findData(efforts.get(key))))
             self._set_provider_form_enabled()
         finally:
             self._loading_form = False
@@ -1122,6 +1141,10 @@ class MainWindow(QMainWindow):
             if isinstance(value, bool):
                 override[mode] = value
         data["streaming_override"] = override
+        data["thinking_effort"] = {
+            key: combo.currentData() for key, combo in self._effort_combos.items()
+            if combo.currentData() is not None and not self._effort_group.isHidden()
+        }
         if provider_type in (TRIAL_TYPE, MICROSOFT_TYPE):
             data = provider_profile_to_dict(provider_profile_from_dict(data))
         self._working_profiles[name] = data
@@ -1497,6 +1520,7 @@ class MainWindow(QMainWindow):
             self.refresh_microsoft_usage()
         self._models_group.setVisible(not google)
         self._stream_group.setVisible(not google)
+        self._effort_group.setVisible(enabled and not google)
         self._trial_group.setVisible(trial)
         self._connection_group.setTitle("ScreenTranslator AI Trial" if trial else "Kết nối API")
         for widget in (self._profile_name_label, self._type_combo, self._base_url_edit,

@@ -3,12 +3,12 @@
 <p align="center">Select text to translate it, capture a region to read an image, or click 💡 for an explanation.</p>
 <p align="center"><a href="README.md">Tiếng Việt</a> · <strong>English</strong></p>
 <p align="center">
-  <a href="https://github.com/TKNguyenn/ScreenTranslator/releases/tag/v0.6.1"><img src="https://img.shields.io/badge/version-0.6.1-0D9488" alt="v0.6.1"></a>
+  <a href="https://github.com/TKNguyenn/ScreenTranslator/releases/tag/v0.6.2"><img src="https://img.shields.io/badge/version-0.6.2-0D9488" alt="v0.6.2"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4" alt="Windows 10 / 11 x64">
   <img src="https://img.shields.io/badge/Python-3.11-3776AB" alt="Python 3.11">
   <img src="https://img.shields.io/badge/UI-PySide6-087F70" alt="PySide6">
 </p>
-<p align="center"><strong><a href="https://github.com/TKNguyenn/ScreenTranslator/releases/download/v0.6.1/AI-Screen-Translator-0.6.1-Setup.exe">Download for Windows v0.6.1</a></strong> · <a href="https://github.com/TKNguyenn/ScreenTranslator/releases/latest">Latest release</a> · <a href="https://github.com/TKNguyenn/ScreenTranslator/issues">Report an issue</a></p>
+<p align="center"><strong><a href="https://github.com/TKNguyenn/ScreenTranslator/releases/download/v0.6.2/AI-Screen-Translator-0.6.2-Setup.exe">Download for Windows v0.6.2</a></strong> · <a href="https://github.com/TKNguyenn/ScreenTranslator/releases/latest">Latest release</a> · <a href="https://github.com/TKNguyenn/ScreenTranslator/issues">Report an issue</a></p>
 
 ![Dashboard showing the model, style, target language and shortcuts](docs/images/overview.png)
 
@@ -18,7 +18,7 @@
 
 ## Your first translation
 
-1. Download [AI-Screen-Translator-0.6.1-Setup.exe](https://github.com/TKNguyenn/ScreenTranslator/releases/download/v0.6.1/AI-Screen-Translator-0.6.1-Setup.exe) and install it in a writable folder on Windows 10/11 x64. Python and OCR are bundled. No administrator access is required.
+1. Download [AI-Screen-Translator-0.6.2-Setup.exe](https://github.com/TKNguyenn/ScreenTranslator/releases/download/v0.6.2/AI-Screen-Translator-0.6.2-Setup.exe) and install it in a writable folder on Windows 10/11 x64. Python and OCR are bundled. No administrator access is required.
 2. Open the app with an internet connection and select a sentence in your browser. Click **VI** for Vietnamese, **EN** for English or **繁** for Traditional Chinese.
 3. If the toolbar doesn’t appear, press **Alt+T**. For text inside an image or drawing, press **Alt+S**, drag a box around the text and release.
 
@@ -77,6 +77,18 @@ Change shortcuts in **Cài đặt** (Settings), then click **Lưu & áp dụng h
 2. Click **+ Thêm model** (Add model), enter the exact ID and select it under **Model đang dùng** (Current model).
 3. Click **Test provider / model hiện tại** to test the connection. The request may incur a charge. Select **Provider đang áp dụng** (Active provider) and click **Lưu & áp dụng** (Save and apply).
 
+### Thinking Effort in v0.6.2
+
+Open **Provider & Model**, select an AI provider or Trial, then scroll to **Thinking Effort**. Set the effort for **Cực nhanh** (Ultra Fast), **Nhanh** (Fast), **Chuẩn** (Quality) and **Explain**, then click **Lưu & áp dụng** (Save and apply). All four translation styles share the setting for the selected speed. Explain keeps its own setting when you switch speeds.
+
+<p align="center"><img src="docs/images/thinking-effort.png" width="570" alt="All four Thinking Effort controls set to Default"></p>
+
+- **Default** is the initial setting for all four controls. The app adds no reasoning parameter to the request.
+- **None** sends `none`. The other choices are **Minimal**, **Low**, **Medium**, **High** and **XHigh**.
+- Use Chat Completions or Responses to set an explicit level. Support varies by model and gateway. If a request is rejected, try a different level or return to **Default**.
+
+Higher levels may increase response time and cost. The translation cache separates results by effort level, so you can compare levels using the same sentence.
+
 <details>
 <summary>Trial, Microsoft and Google Cloud setup</summary>
 
@@ -90,7 +102,7 @@ Change shortcuts in **Cài đặt** (Settings), then click **Lưu & áp dụng h
 
 In the tray menu, choose **Engineer** for technical text, **Chat** for conversation, **Email** for correspondence or **Công việc chuyên nghiệp** (Work) for status updates and polite requests. **Prompt Editor** lets you customize each style at three speeds (Ultra Fast, Fast and Quality).
 
-In v0.6.1, enable **Giữ nguyên từ tiếng Anh xen kẽ** to keep English terms like `timeline` in Vietnamese sentences. The app saves this setting automatically. It applies to all 12 combinations and is off by default. Full English sentences still translate normally. Here’s an example using Work and Traditional Chinese.
+In **Prompt Editor**, enable **Giữ nguyên từ tiếng Anh xen kẽ** to keep English terms like `timeline` in Vietnamese sentences. The app saves this setting automatically. It applies to all 12 combinations and is off by default. Full English sentences still translate normally. Here’s an example using Work and Traditional Chinese.
 
 > Tôi đã sắp xếp timeline theo mốc thời gian rồi thưa sếp.<br>
 > 主管，我已依照各時間點排好 timeline。
@@ -138,7 +150,7 @@ cd ScreenTranslator
 
 ## Documentation and support
 
-Live Screen Translate and direct PDF translation are unavailable in v0.6.1. Use **Alt+S** to read a region of an open PDF.
+Live Screen Translate and direct PDF translation are unavailable in v0.6.2. Use **Alt+S** to read a region of an open PDF.
 
 - [Windows installation and packaging](docs/Windows_Release.md) · [Third-party notices](packaging/licenses/THIRD-PARTY-NOTICES.txt)
 - [Release history](https://github.com/TKNguyenn/ScreenTranslator/releases) · [Report a bug or request a feature](https://github.com/TKNguyenn/ScreenTranslator/issues)

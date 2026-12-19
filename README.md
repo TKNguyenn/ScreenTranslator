@@ -3,12 +3,12 @@
 <p align="center">Bôi đen để dịch, khoanh vùng để đọc chữ trong ảnh, bấm 💡 để hiểu thêm.</p>
 <p align="center"><strong>Tiếng Việt</strong> · <a href="README_ENG.md">English</a></p>
 <p align="center">
-  <a href="https://github.com/TKNguyenn/ScreenTranslator/releases/tag/v0.6.1"><img src="https://img.shields.io/badge/version-0.6.1-0D9488" alt="v0.6.1"></a>
+  <a href="https://github.com/TKNguyenn/ScreenTranslator/releases/tag/v0.6.2"><img src="https://img.shields.io/badge/version-0.6.2-0D9488" alt="v0.6.2"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4" alt="Windows 10 / 11 x64">
   <img src="https://img.shields.io/badge/Python-3.11-3776AB" alt="Python 3.11">
   <img src="https://img.shields.io/badge/UI-PySide6-087F70" alt="PySide6">
 </p>
-<p align="center"><strong><a href="https://github.com/TKNguyenn/ScreenTranslator/releases/download/v0.6.1/AI-Screen-Translator-0.6.1-Setup.exe">Tải bộ cài Windows v0.6.1</a></strong> · <a href="https://github.com/TKNguyenn/ScreenTranslator/releases/latest">Bản mới nhất</a> · <a href="https://github.com/TKNguyenn/ScreenTranslator/issues">Báo lỗi</a></p>
+<p align="center"><strong><a href="https://github.com/TKNguyenn/ScreenTranslator/releases/download/v0.6.2/AI-Screen-Translator-0.6.2-Setup.exe">Tải bộ cài Windows v0.6.2</a></strong> · <a href="https://github.com/TKNguyenn/ScreenTranslator/releases/latest">Bản mới nhất</a> · <a href="https://github.com/TKNguyenn/ScreenTranslator/issues">Báo lỗi</a></p>
 
 ![Tổng quan với model, kiểu dịch, ngôn ngữ đích và phím tắt](docs/images/overview.png)
 
@@ -18,7 +18,7 @@
 
 ## Bắt đầu trong một phút
 
-1. Tải [AI-Screen-Translator-0.6.1-Setup.exe](https://github.com/TKNguyenn/ScreenTranslator/releases/download/v0.6.1/AI-Screen-Translator-0.6.1-Setup.exe) và cài vào thư mục bạn có quyền ghi trên Windows 10/11 x64. Bộ cài đã kèm Python và OCR, không cần quyền quản trị.
+1. Tải [AI-Screen-Translator-0.6.2-Setup.exe](https://github.com/TKNguyenn/ScreenTranslator/releases/download/v0.6.2/AI-Screen-Translator-0.6.2-Setup.exe) và cài vào thư mục bạn có quyền ghi trên Windows 10/11 x64. Bộ cài đã kèm Python và OCR, không cần quyền quản trị.
 2. Mở app, kết nối Internet rồi bôi đen một câu trong trình duyệt. Chọn **VI** để dịch sang tiếng Việt, **EN** sang tiếng Anh hoặc **繁** sang tiếng Trung phồn thể.
 3. Nếu thanh công cụ không hiện, nhấn **Alt+T**. Nếu chữ nằm trong ảnh hoặc bản vẽ, nhấn **Alt+S**, kéo khung quanh chữ rồi thả chuột.
 
@@ -77,6 +77,18 @@ Kéo thanh tiêu đề để di chuyển popup, kéo cạnh hoặc góc để đ
 2. Bấm **+ Thêm model**, nhập đúng mã model rồi chọn trong **Model đang dùng**.
 3. Bấm **Test provider / model hiện tại**. Lượt thử có thể tính phí. Chọn **Provider đang áp dụng** rồi bấm **Lưu & áp dụng**.
 
+### Thinking Effort trong v0.6.2
+
+Vào **Provider & Model**, chọn provider AI hoặc Trial rồi cuộn xuống **Thinking Effort**. Đặt mức suy luận riêng cho **Cực nhanh**, **Nhanh**, **Chuẩn** và **Explain**, sau đó bấm **Lưu & áp dụng**. Bốn kiểu dịch dùng chung mức của tốc độ đang chọn. Đổi tốc độ dịch không ảnh hưởng đến mức của Explain.
+
+<p align="center"><img src="docs/images/thinking-effort.png" width="570" alt="Bốn lựa chọn Thinking Effort đều ở mức Default"></p>
+
+- **Default** là thiết lập ban đầu cho cả bốn ô. App không thêm tham số suy luận vào yêu cầu.
+- **None** gửi giá trị `none`. Các mức còn lại gồm **Minimal**, **Low**, **Medium**, **High** và **XHigh**.
+- Dùng Chat Completions hoặc Responses để đặt mức riêng. Mức hỗ trợ tùy model và gateway. Nếu bị từ chối, thử mức khác hoặc chọn **Default**.
+
+Mức cao hơn có thể tăng thời gian phản hồi và chi phí. App lưu cache bản dịch riêng theo mức suy luận, nên bạn có thể đổi mức và thử lại cùng một câu.
+
 <details>
 <summary>Thiết lập Trial, Microsoft và Google Cloud</summary>
 
@@ -90,7 +102,7 @@ Kéo thanh tiêu đề để di chuyển popup, kéo cạnh hoặc góc để đ
 
 Trong menu khay hệ thống, chọn **Engineer** cho tài liệu kỹ thuật, **Chat** cho hội thoại, **Email** cho thư từ hoặc **Công việc chuyên nghiệp** cho báo cáo tiến độ và yêu cầu lịch sự. **Prompt Editor** cho phép chỉnh riêng từng kiểu ở ba tốc độ Cực nhanh, Nhanh và Chuẩn.
 
-Từ v0.6.1, bật **Giữ nguyên từ tiếng Anh xen kẽ** để giữ những từ như `timeline` trong câu tiếng Việt. Tùy chọn mặc định tắt, tự lưu và áp dụng cho cả 12 tổ hợp. Câu hoàn toàn bằng tiếng Anh vẫn được dịch bình thường. Dưới đây là một ví dụ khi dùng kiểu Công việc chuyên nghiệp để dịch sang tiếng Trung phồn thể.
+Trong **Prompt Editor**, bật **Giữ nguyên từ tiếng Anh xen kẽ** để giữ những từ như `timeline` trong câu tiếng Việt. Tùy chọn mặc định tắt, tự lưu và áp dụng cho cả 12 tổ hợp. Câu hoàn toàn bằng tiếng Anh vẫn được dịch bình thường. Dưới đây là một ví dụ khi dùng kiểu Công việc chuyên nghiệp để dịch sang tiếng Trung phồn thể.
 
 > Tôi đã sắp xếp timeline theo mốc thời gian rồi thưa sếp.<br>
 > 主管，我已依照各時間點排好 timeline。
@@ -138,7 +150,7 @@ cd ScreenTranslator
 
 ## Tài liệu và hỗ trợ
 
-Live Screen Translate và dịch trực tiếp file PDF chưa có trong v0.6.1. Dùng **Alt+S** để đọc một vùng trên trang PDF đang mở.
+Live Screen Translate và dịch trực tiếp file PDF chưa có trong v0.6.2. Dùng **Alt+S** để đọc một vùng trên trang PDF đang mở.
 
 - [Cài đặt và đóng gói Windows](docs/Windows_Release.md) · [Thư viện bên thứ ba](packaging/licenses/THIRD-PARTY-NOTICES.txt)
 - [Lịch sử phát hành](https://github.com/TKNguyenn/ScreenTranslator/releases) · [Báo lỗi hoặc góp ý](https://github.com/TKNguyenn/ScreenTranslator/issues)
